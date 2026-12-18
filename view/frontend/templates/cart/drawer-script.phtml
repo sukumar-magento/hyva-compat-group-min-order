@@ -1,0 +1,66 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * Keeps the base module's cart section data for the Hyvä cart drawer notice and locks the drawer Checkout
+ * button and the cart page Proceed to Checkout button while the minimum order amount is not reached
+ * (the base module's "Disable Checkout Buttons" setting; checkout itself stays blocked server-side).
+ */
+declare(strict_types=1);
+
+use Hyva\Theme\ViewModel\HyvaCsp;
+
+/** @var HyvaCsp $hyvaCsp */
+?>
+<script>
+    (() => {
+        'use strict';
+
+        const LOCK_CLASSES = ['opacity-50', 'pointer-events-none', 'cursor-not-allowed'];
+        let state = {};
+
+        const setLocked = (button, lock) => {
+            LOCK_CLASSES.forEach((name) => button.classList.toggle(name, lock));
+            if (button.tagName === 'BUTTON') {
+                button.disabled = lock;
+            }
+            if (lock) {
+                button.setAttribute('aria-disabled', 'true');
+                button.setAttribute('tabindex', '-1');
+            } else {
+                button.removeAttribute('aria-disabled');
+                button.removeAttribute('tabindex');
+            }
+        };
+
+        window.addEventListener('private-content-loaded', (event) => {
+            const cart = event.detail && event.detail.data && event.detail.data.cart;
+            state = (cart && cart.m2e_group_min_order) || {};
+            const cartButton = document.getElementById('checkout-link-button');
+            if (cartButton) {
+                setLocked(cartButton, !!(state.blocked && state.disable_button));
+            }
+            window.dispatchEvent(new CustomEvent('m2e-group-min-order-updated'));
+        });
+
+        window.initM2eGroupMinOrderDrawer = () => ({
+            visible: false,
+            message: '',
+            start() {
+                this.refresh();
+            },
+            refresh() {
+                const lock = !!(state.blocked && state.disable_button);
+                this.visible = !!(state.blocked && state.show_notice && state.message);
+                this.message = state.message || '';
+                const wrapper = this.$root.parentElement;
+                const button = wrapper && wrapper.querySelector('a.btn-primary[href*="/checkout"]');
+                if (!button) {
+                    return;
+                }
+                setLocked(button, lock);
+            }
+        });
+    })();
+</script>
+<?php $hyvaCsp->registerInlineScript() ?>

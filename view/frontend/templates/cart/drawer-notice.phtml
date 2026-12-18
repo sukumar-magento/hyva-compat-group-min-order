@@ -1,0 +1,16 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * Minimum order notice in the Hyvä cart drawer (data: cart section "m2e_group_min_order" of the base module)
+ */
+declare(strict_types=1);
+
+?>
+<div x-data="initM2eGroupMinOrderDrawer" x-init="start" @m2e-group-min-order-updated.window="refresh">
+    <div x-show="visible" x-cloak role="alert"
+         class="m2e-gmo-minicart-notice mb-4 px-3 py-2 rounded-md border border-amber-400 bg-amber-50 text-sm
+                text-gray-700">
+        <span x-text="message"></span>
+    </div>
+</div>

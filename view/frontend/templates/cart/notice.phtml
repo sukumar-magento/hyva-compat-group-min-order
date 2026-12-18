@@ -1,0 +1,40 @@
+<?php
+/**
+ * Copyright © Mage2Expert. All rights reserved.
+ *
+ * Hyvä version of the cart page "minimum order amount not reached" notice
+ */
+declare(strict_types=1);
+
+use Magento\Framework\Escaper;
+use Mage2Expert\GroupMinOrder\Block\Cart\Notice;
+
+/** @var Notice $block */
+/** @var Escaper $escaper */
+
+$result = $block->getResult();
+if (!$result) {
+    return;
+}
+$progress = max(0, min(100, (int)$block->getProgress()));
+?>
+<div class="container">
+    <div class="m2e-gmo-notice flex items-start gap-3 w-full mb-5 px-4 py-3 rounded-md border border-amber-400
+                border-l-4 bg-amber-50"
+         role="alert" data-role="m2e-group-min-order-notice">
+        <span class="flex shrink-0 mt-0.5 text-amber-600" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+            </svg>
+        </span>
+        <div class="flex flex-1 flex-col gap-1 min-w-0">
+            <strong class="text-sm font-semibold text-amber-900">
+                <?= $escaper->escapeHtml(__('Minimum Order Amount Not Reached')) ?>
+            </strong>
+            <span class="text-sm text-gray-700"><?= $escaper->escapeHtml($result->getMessage()) ?></span>
+            <span class="block h-1.5 mt-1.5 rounded bg-black/10 overflow-hidden" aria-hidden="true">
+                <span class="block h-full rounded bg-amber-400" style="width: <?= (int)$progress ?>%"></span>
+            </span>
+        </div>
+    </div>
+</div>
